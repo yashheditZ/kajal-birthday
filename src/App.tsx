@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject, TouchEvent } from "react";
 import { birthdayExperience, type CelebrationImage } from "./data/birthday";
 
@@ -159,7 +159,7 @@ function FloralArch({ className = "" }: { className?: string }) {
   const leafId = `arch-leaf-${uid}`;
   return (
     <div className={`floral-arch ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 420 560" preserveAspectRatio="none">
+      <svg className="floral-arch-art" viewBox="0 0 420 560" preserveAspectRatio="none">
         <defs>
           <linearGradient id={goldId} x1="0" x2="1" y1="0" y2="1">
             <stop stopColor="#fff0c7" />
@@ -497,8 +497,9 @@ function CakeIllustration() {
             <ellipse cx={x} cy="143" rx="13" ry="18" fill="#f8bc63" opacity=".35" filter="url(#candle-glow)" />
             <path d={`M${x - 6} 167v-47q6-5 12 0v47Z`} fill={index % 2 === 0 ? "#fff2d9" : "#e6c2bd"} stroke="#b88965" strokeWidth="1.5" />
             <path d={`M${x - 5} 151l10-7m-10-13 10-7`} stroke="url(#cake-gold)" strokeWidth="2" />
-            <path d={`M${x} 119c-12-12-3-27 1-35 2 8 14 15 3 32Z`} fill="url(#cake-flame)" stroke="#fff1ba" strokeWidth="1" />
-            <path d={`M${x + 1} 115c-4-5-1-10 1-14 2 5 5 8 0 14Z`} fill="#fffde4" />
+            <path className="candle-flame" d={`M${x} 119c-12-12-3-27 1-35 2 8 14 15 3 32Z`} fill="url(#cake-flame)" stroke="#fff1ba" strokeWidth="1" />
+            <path className="candle-inner-flame" d={`M${x + 1} 115c-4-5-1-10 1-14 2 5 5 8 0 14Z`} fill="#fffde4" />
+            <path className="candle-smoke" d={`M${x} 81c-8-7 7-10 0-17s5-9 0-15`} />
           </g>
         ))}
       </g>
@@ -521,6 +522,25 @@ function Confetti() {
   return <div className="confetti" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <i key={index} style={{ "--i": index, "--delay": `${index * -0.23}s`, "--duration": `${4 + (index % 8) * 0.36}s`, "--drift": `${(index % 3 - 1) * 58}px`, "--confetti-hue": 10 + index * 9, "--left": `${(index * 3.2 + 1) % 100}%`, "--rotation": `${index * 19}deg` } as CSSProperties} />)}</div>;
 }
 
+function GoldenSparkles() {
+  return (
+    <div className="wish-sparkles" aria-hidden="true">
+      {Array.from({ length: 28 }, (_, index) => (
+        <i
+          key={index}
+          style={{
+            "--left": `${50 + Math.sin(index * 2.4) * (18 + (index % 4) * 6)}%`,
+            "--top": `${44 + Math.cos(index * 1.8) * (10 + (index % 3) * 9)}%`,
+            "--delay": `${(index % 8) * 45}ms`,
+            "--drift-x": `${Math.sin(index * 2.2) * 54}px`,
+            "--drift-y": `${-42 - (index % 5) * 15}px`,
+          } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
 function GiftBoxes() {
   return <div className="gift-cluster" aria-hidden="true"><div className="gift gift-large"><i /><b /></div><div className="gift gift-small"><i /><b /></div><div className="gift gift-pearl"><i /><b /></div></div>;
 }
@@ -528,9 +548,10 @@ function GiftBoxes() {
 function Finale() {
   const ref = useReveal();
   const [wishMade, setWishMade] = useState(false);
+  const [celebrationContinued, setCelebrationContinued] = useState(false);
   const image = birthdayExperience.photos.editorial;
   return (
-    <section className={`finale section-shell${wishMade ? " wish-made" : ""}`} id="finale" ref={ref}>
+    <section className={`finale section-shell${wishMade ? " wish-made" : ""}${celebrationContinued ? " celebration-continued" : ""}`} id="finale" ref={ref}>
       <div className="finale-lights" aria-hidden="true"><StringLights /></div>
       <div className="finale-backdrop-arch" aria-hidden="true" />
       <BalloonCluster id="finale" className="finale-balloons" />
@@ -542,14 +563,33 @@ function Finale() {
         <div className="cake-stage">
           <div className="cake-stage-glow" aria-hidden="true" />
           <div className="cake-frame"><span className="cake-frame-corner" /><CakeIllustration /></div>
-          <p className="cake-caption"><span>FOR YOUR</span><b>WISHES</b><span>AND EVERY DREAM AHEAD</span></p>
+          {wishMade && <GoldenSparkles />}
+          <p className="cake-caption"><span>HAPPY BIRTHDAY</span><b>KAJAL JI</b></p>
           <GiftBoxes />
         </div>
       </div>
       <div className="finale-copy reveal-item">
         <p>{birthdayExperience.finaleMessage}</p>
         <p className="finale-hindi">{birthdayExperience.finaleHindi}</p>
-        <button type="button" className="wish-button" onClick={() => setWishMade((value) => !value)}>{wishMade ? "Your wish is glowing" : "Make a birthday wish"}<span aria-hidden="true">✦</span></button>
+        <div className="wish-experience" aria-live="polite">
+          <p className="wish-invitation">Close your eyes, Kajal Ji...<br /><span>Make a beautiful birthday wish ✨</span></p>
+          {!wishMade ? (
+            <button type="button" className="wish-button" onClick={() => setWishMade(true)}>
+              Make a wish &amp; blow out the candles <span aria-hidden="true">✦</span>
+            </button>
+          ) : (
+            <div className="wish-result">
+              <p className="wish-message">May every beautiful wish in your heart come true.</p>
+              {!celebrationContinued ? (
+                <button type="button" className="wish-button" onClick={() => setCelebrationContinued(true)}>
+                  Continue to the celebration <span aria-hidden="true">↗</span>
+                </button>
+              ) : (
+                <p className="celebration-message">The celebration is yours, Kajal Ji. Happy Birthday! ✨</p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       <div className="finale-signoff"><span>FOR OUR</span><strong>{birthdayExperience.recipientName}</strong><span>JANAMDIN MUBARAK · ♥</span></div>
     </section>
@@ -558,17 +598,36 @@ function Finale() {
 
 function LetterSection() {
   const [isOpen, setIsOpen] = useState(false);
+  const [paperHeight, setPaperHeight] = useState(0);
   const ref = useReveal();
+  const paperRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const paper = paperRef.current;
+    if (!isOpen || !paper) return;
+    const measure = () => setPaperHeight(paper.scrollHeight + 2);
+    measure();
+    const observer = "ResizeObserver" in window ? new ResizeObserver(measure) : null;
+    observer?.observe(paper);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [isOpen]);
+
   return (
     <section className="letter-section section-shell" id="letter" ref={ref}>
       <div className="letter-floral" aria-hidden="true"><Bloom tone="ivory" /><Bloom tone="blush" /></div>
       <div className="letter-intro reveal-item"><p className="eyebrow"><span className="eyebrow-line" /> THE WORDS THAT MATTER</p><h2>{birthdayExperience.letterHeading}</h2><p>A little note, saved just for Kajal Ji.</p><p className="letter-intro-hindi">दिल से, सिर्फ़ आपके लिए।</p></div>
       <div className={`letter-object reveal-item${isOpen ? " is-open" : ""}`}>
         <div className="letter-object-shadow" aria-hidden="true" />
-        <div className="paper-letter" id="birthday-letter" aria-hidden={!isOpen}>
+        <div className="paper-reveal" aria-hidden={!isOpen} style={{ "--paper-height": `${paperHeight}px` } as CSSProperties}>
+          <article className="paper-letter" id="birthday-letter" ref={paperRef}>
           <p className="letter-script">For you, Kajal Ji</p><h3>{birthdayExperience.letterGreeting}</h3>
           {birthdayExperience.letterParagraphs.map((paragraph) => <p key={paragraph.text} className={paragraph.language === "hi" ? "letter-hindi" : undefined}>{paragraph.text}</p>)}
           <p className="letter-signoff">{birthdayExperience.letterSignoff},</p><p className="letter-signature">Always, your family <span>♥</span></p>
+          </article>
         </div>
         <button className="letter-envelope" type="button" aria-expanded={isOpen} aria-controls="birthday-letter" onClick={() => setIsOpen((value) => !value)}>
           <span className="envelope-lining" /><span className="letter-envelope-front" /><span className="letter-envelope-flap" /><span className="letter-envelope-seal" aria-hidden="true">K</span><span className="envelope-action">{isOpen ? "Fold this note" : "Open your letter"} <span aria-hidden="true">↗</span></span>
@@ -585,18 +644,20 @@ function MusicDock({
   audioRef: RefObject<HTMLAudioElement | null>; source: string | null; isPlaying: boolean; isMuted: boolean; currentTime: number; duration: number; volume: number; error: string | null;
   onToggle: () => void; onMute: () => void; onSeek: (value: number) => void; onVolume: (value: number) => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const formatTime = (time: number) => Number.isFinite(time) ? `${Math.floor(time / 60)}:${Math.floor(time % 60).toString().padStart(2, "0")}` : "0:00";
   if (!source) return <div className="music-dock music-unavailable" role="status"><span className="music-note" aria-hidden="true">♫</span><span><b>Music, when you’re ready</b><small>Add your song in the birthday settings</small></span></div>;
   return (
     <>
       <audio ref={audioRef} src={source} preload="none" />
-      <div className={`music-dock${isPlaying ? " is-playing" : ""}`}>
+      <div className={`music-dock${isPlaying ? " is-playing" : ""}${expanded ? " is-expanded" : ""}`}>
         <button className="music-play" type="button" onClick={onToggle} aria-label={isPlaying ? "Pause music" : "Play music"}>{isPlaying ? "Ⅱ" : "▶"}</button>
         <div className="music-disc" aria-hidden="true"><i>♫</i></div>
         <div className="music-info"><div className="music-title-row"><span className="music-label">YOUR LITTLE SOUNDTRACK</span><span className="music-time">{formatTime(currentTime)} / {formatTime(duration)}</span></div><strong>Dilruba Dilnasheen</strong><input className="music-progress" type="range" min="0" max={duration || 1} value={Math.min(currentTime, duration || 1)} onChange={(event) => onSeek(Number(event.target.value))} aria-label="Seek through music" />{error && <span className="music-error" role="status">{error}</span>}</div>
         <div className="audio-visualizer" aria-hidden="true">{Array.from({ length: 13 }, (_, index) => <i key={index} style={{ "--i": index, "--delay": `${index * -47}ms` } as CSSProperties} />)}</div>
         <button className="music-mute" type="button" onClick={onMute} aria-label={isMuted ? "Unmute music" : "Mute music"}>{isMuted ? "MUTE" : "SOUND"}</button>
         <input className="music-volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => onVolume(Number(event.target.value))} aria-label="Music volume" />
+        <button className="music-expand" type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-label={expanded ? "Collapse music player" : "Expand music player"}>{expanded ? "⌄" : "⌃"}</button>
       </div>
     </>
   );
@@ -609,7 +670,7 @@ function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.65);
+  const [volume, setVolume] = useState(0.8);
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const closeLightbox = useCallback(() => setSelectedIndex(null), []);
