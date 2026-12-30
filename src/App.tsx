@@ -366,11 +366,12 @@ function MemorySection() {
 
 function Gallery({ onSelect }: { onSelect: (index: number) => void }) {
   const ref = useReveal();
+  const photoCount = String(photos.length).padStart(2, "0");
   return (
     <section className="gallery-section section-shell" id="gallery" ref={ref}>
       <div className="gallery-heading reveal-item">
         <div><p className="eyebrow"><span className="eyebrow-line" /> A LITTLE ALBUM OF LOVE</p><h2>Little moments,<br /><em>much love.</em></h2></div>
-        <div className="gallery-intro"><span className="gallery-count">06 <i>—</i> 06</span><p>Six photographs, six little pieces of your story. Every one kept close, just for today.</p><p className="gallery-hindi">हर तस्वीर में, एक प्यारी सी याद।</p></div>
+        <div className="gallery-intro"><span className="gallery-count">{photoCount} <i>—</i> {photoCount}</span><p>{birthdayExperience.galleryMessage}</p><p className="gallery-hindi">हर तस्वीर में, एक प्यारी सी याद।</p></div>
       </div>
       <div className="gallery-grid reveal-item">
         {photos.map((image, index) => (
@@ -432,7 +433,7 @@ function Lightbox({ selectedIndex, onClose, onSelect }: { selectedIndex: number 
       <button className="lightbox-arrow previous" type="button" onClick={() => move(-1)} aria-label="Previous photo">←</button>
       <div className="lightbox-content">
         <div className="lightbox-art"><img key={currentImage.src} src={currentImage.src} width={currentImage.width} height={currentImage.height} alt={currentImage.alt} /></div>
-        <div className="lightbox-meta"><div><p className="eyebrow">A LITTLE MOMENT · {String(selectedIndex + 1).padStart(2, "0")} / 06</p><h2>{currentImage.caption}</h2><p>{currentImage.note}</p></div><div className="lightbox-tools"><button type="button" className="slideshow-button" onClick={() => setSlideshow((value) => !value)}>{slideshow ? "Pause slideshow" : "Play slideshow"}</button><span className="lightbox-hint">Swipe or use ← →</span></div></div>
+        <div className="lightbox-meta"><div><p className="eyebrow">A LITTLE MOMENT · {String(selectedIndex + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}</p><h2>{currentImage.caption}</h2><p>{currentImage.note}</p></div><div className="lightbox-tools"><button type="button" className="slideshow-button" onClick={() => setSlideshow((value) => !value)}>{slideshow ? "Pause slideshow" : "Play slideshow"}</button><span className="lightbox-hint">Swipe or use ← →</span></div></div>
       </div>
       <button className="lightbox-arrow next" type="button" onClick={() => move(1)} aria-label="Next photo">→</button>
     </div>

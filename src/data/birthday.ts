@@ -40,7 +40,7 @@ export const birthdayExperience = {
     "A quiet little pause in the middle of a beautiful story — and a reminder of how much joy one person can bring.",
   galleryHeading: "Little moments, much love.",
   galleryMessage:
-    "Six glimpses of the person we’re so lucky to celebrate today.",
+    "Eight photographs, eight little pieces of your story. Every one kept close, just for today.",
   letterHeading: "Some wishes are best said slowly.",
   letterGreeting: "Dearest Kajal Ji,",
   letterParagraphs: [
@@ -112,6 +112,22 @@ export const birthdayExperience = {
         "Every chapter, part of your story",
         "Every season, every chapter, part of the person we cherish.",
         "Kajal Ji standing in front of a hospital campus entrance",
+      ),
+      portrait(
+        "kajal-07-green-sari.jpeg",
+        960,
+        1280,
+        "Grace in green",
+        "A graceful pause in emerald green.",
+        "Kajal Ji in an emerald green sari leaning on a railing, with her hand resting against her cheek",
+      ),
+      portrait(
+        "kajal-08-red-portrait.jpeg",
+        720,
+        1280,
+        "A little portrait of you",
+        "A close, quiet moment in rose red.",
+        "Kajal Ji wearing a red outfit and earrings, photographed in close-up against a textured wall",
       ),
     ] satisfies CelebrationImage[],
   },

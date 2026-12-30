@@ -13,7 +13,7 @@ Create a production build with `npm run build`.
 
 ## Personalize
 
-Edit [`src/data/birthday.ts`](./src/data/birthday.ts) to change the recipient name, English/Hindi wishes, letter, closing message, photo captions, or audio path. All six supplied portraits remain in `public/images/`; the hero, editorial and memory sections feature three portraits, and the six-photo gallery opens every supplied image in a swipeable viewer with previous/next controls and an optional slideshow.
+Edit [`src/data/birthday.ts`](./src/data/birthday.ts) to change the recipient name, English/Hindi wishes, letter, closing message, photo captions, or audio path. All eight supplied portraits remain in `public/images/`; the hero, editorial and memory sections feature three portraits, and the eight-photo gallery opens every supplied image in a swipeable viewer with previous/next controls and an optional slideshow.
 
 The supplied soundtrack is bundled at `public/audio/Dilruba-Dilnasheen.mp3`. One audio element starts after the intro’s first interaction at 80% volume and continues as the reader moves through the page. The floating player includes playback, mute, volume, seek, time, and a visualizer; it collapses to a compact control on phones.
 
